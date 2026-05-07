@@ -1,0 +1,40 @@
+require('dotenv').config();
+const express = require('express');
+const cors    = require('cors');
+const { testConnection } = require('./config/database');
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+
+app.get('/', (req, res) => {
+  res.json({ mensagem: ' API Odonto Art funcionando!', versao: '1.0.0' });
+});
+
+
+app.use('/api/auth',      require('./routes/auth'));
+app.use('/api/consultas', require('./routes/consultas'));
+app.use('/api',           require('./routes/index'));
+
+
+app.use((req, res) => {
+  res.status(404).json({ erro: 'Rota não encontrada.' });
+});
+
+
+const PORT = process.env.PORT || 3000;
+
+testConnection().then(() => {
+  app.listen(PORT, () => {
+    console.log(`\n Servidor Odonto Art rodando em http://localhost:${PORT}`);
+    console.log(` Endpoints disponíveis:`);
+    console.log(`   POST /api/auth/registrar`);
+    console.log(`   POST /api/auth/login`);
+    console.log(`   GET  /api/consultas`);
+    console.log(`   POST /api/consultas`);
+    console.log(`   GET  /api/pacientes`);
+    console.log(`   GET  /api/procedimentos\n`);
+  });
+});
